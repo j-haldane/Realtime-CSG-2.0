@@ -86,14 +86,14 @@ namespace RealtimeCSG.Foundation
 		/// <seealso cref="RealtimeCSG.Foundation.SurfaceLayers.layerParameter1"/>.
 		RenderMaterial = LayerParameter1,
 
-		/// <summary>Find polygons and create a mesh for each unique PhysicMaterial</summary>
+		/// <summary>Find polygons and create a mesh for each unique PhysicsMaterial</summary>
 		/// <remarks>alias of <see cref="RealtimeCSG.Foundation.LayerParameterIndex.LayerParameter2"/>.</remarks>
 		/// <seealso cref="RealtimeCSG.Foundation.SurfaceLayers.layerParameter2"/>.
 		PhysicsMaterial = LayerParameter2
 	};
 
 	/// <summary>This struct describes what layers a surface is part of, and user set layer indices</summary>
-	/// <remarks>Setting layer indices can be used to, for example, assign things like [Material](https://docs.unity3d.com/ScriptReference/Material.html)s and [PhysicMaterial](https://docs.unity3d.com/ScriptReference/PhysicMaterial.html)s to a surface.
+	/// <remarks>Setting layer indices can be used to, for example, assign things like [Material](https://docs.unity3d.com/ScriptReference/Material.html)s and [PhysicsMaterial](https://docs.unity3d.com/ScriptReference/PhysicsMaterial.html)s to a surface.
 	/// Currently only 3 layer indices are supported, more might be added in the future.
 	/// See the [Create Unity Meshes](~/documentation/createUnityMesh.md) article for more information.
 	/// <note>This struct is mirrored on the native side and cannot be modified. The number of LayerParameters is the same as in <see cref="RealtimeCSG.Foundation.LayerParameterIndex"/>.</note>
@@ -123,12 +123,12 @@ namespace RealtimeCSG.Foundation
 		public Int32			layerParameter1;
 
 		/// <value>Second layer-parameter.</value>
-		/// <remarks>Could be, for instance, an instanceID to a [PhysicMaterial](https://docs.unity3d.com/ScriptReference/PhysicMaterial.html), which can then be found using [EditorUtility.InstanceIDToObject](https://docs.unity3d.com/ScriptReference/EditorUtility.InstanceIDToObject.html)
+		/// <remarks>Could be, for instance, an instanceID to a [PhysicsMaterial](https://docs.unity3d.com/ScriptReference/PhysicsMaterial.html), which can then be found using [EditorUtility.InstanceIDToObject](https://docs.unity3d.com/ScriptReference/EditorUtility.InstanceIDToObject.html)
 		/// A value of 0 means that it's not set.
 		/// <code>
 		///	mySurfaceLayer.<paramref name="layerParameter2"/> = myPhysicMaterial.GetInstanceID();
 		///	... generate your mesh ...
-		///	PhysicMaterial myMaterial = EditorUtility.InstanceIDToObject(myGeneratedMeshContents.surfaceParameter);
+		///	PhysicsMaterial myMaterial = EditorUtility.InstanceIDToObject(myGeneratedMeshContents.surfaceParameter);
 		/// </code>
 		/// </remarks>
 		/// <seealso cref="RealtimeCSG.Foundation.LayerParameterIndex.LayerParameter2"/>.
