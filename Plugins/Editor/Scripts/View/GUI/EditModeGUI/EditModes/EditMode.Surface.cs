@@ -669,6 +669,56 @@ namespace RealtimeCSG
             return true;
         }
 
+        bool DragScaleTextureCoordinates(SceneView sceneView)
+        {
+            if (hoverOnTarget == -1 || hoverOnSurfaceIndex == -1)
+                return false;
+
+            var brush = brushTargets[hoverOnTarget];                
+            if (brush.ChildData == null ||
+                brush.ChildData.ModelTransform == null)
+                return false;
+            
+            var modelTransform        = brush.ChildData.ModelTransform;
+            var modelTransformation    = modelTransform.localToWorldMatrix;
+
+            if (firstMove)
+            {
+                UpdateSelection(allowSubstraction: false);
+                CopyBackupTexgens();                    
+                var surfaceState        = surfaceStates[hoverOnTarget];
+                originalSurfacePoint    = surfaceState.rayIntersectionWorldPoint;
+                snappingOffset2            = surfaceState.rayIntersectionWorldPoint - snappingOffset;
+                firstMove = false;
+            }
+            
+            var hoverOnShape        = this.brushTargets[this.hoverOnTarget].Shape;
+            var hoverOnTexGenIndex    = hoverOnShape.Surfaces[this.hoverOnSurfaceIndex].TexGenIndex;
+            var hoverSurfaceState    = this.surfaceStates[this.hoverOnTarget];
+            var backupTexGen        = hoverSurfaceState.backupTexGens[hoverOnTexGenIndex];
+            
+
+            var camera = sceneView.camera;
+            LegacySurfaceIntersection surfaceIntersection;
+            var selectedSurfaces = GetSelectedSurfaces();
+            if (selectedSurfaces.Length == 0 ||
+                !SceneQueryUtility.FindSurfaceIntersection(camera, brush, modelTransformation, hoverOnSurfaceIndex, Event.current.mousePosition, 
+                                                            out surfaceIntersection) ||
+                !rotationCircle.UpdateRadius(backupTexGen, surfaceIntersection.worldIntersection))
+                return true;
+            
+            var old_world_position = originalSurfacePoint - snappingOffset2;
+            var new_world_position = surfaceIntersection.worldIntersection - snappingOffset2;
+
+            new_world_position = GridUtility.FixPosition(new_world_position, modelTransform, old_world_position);
+
+            using (new UndoGroup(selectedSurfaces, "Rotating surface"))
+            {
+                RestoreBackupTexgens();
+                SurfaceUtility.ScaleSurfaces(selectedSurfaces, rotationCircle, old_world_position, new_world_position);
+            }
+            return true;
+        }
 
         [NonSerialized] LineMeshManager		selectedVisibleLineMeshManager		= new LineMeshManager();
         [NonSerialized] LineMeshManager		selectedInvisibleLineMeshManager	= new LineMeshManager();
@@ -1088,6 +1138,11 @@ namespace RealtimeCSG
                             var brush				= brushTargets[hoverOnTarget];
                             InternalCSGModelManager.SetBrushMeshSurfaces(brush);
                             snappingOffset			= SurfaceUtility.ConvertTextureToModelSpace(brush, hoverOnSurfaceIndex, MathConstants.zeroVector2);
+                        } else
+                        if (Tools.current == Tool.Scale)
+                        {
+                            var brush                = brushTargets[hoverOnTarget];
+                            rotationCircle.Initialize(brush.GetComponent<Transform>(), brush.Shape.Surfaces[hoverOnSurfaceIndex], surfaceStates[hoverOnTarget].rayIntersectionWorldPoint);
                         }
              
                         break;
@@ -1398,6 +1453,10 @@ namespace RealtimeCSG
                                     if (Tools.current == Tool.Rotate)
                                     {
                                         DragRotateTextureCoordinates(sceneView);
+                                    } else
+                                    if (Tools.current == Tool.Scale)
+                                    {
+                                        DragScaleTextureCoordinates(sceneView);
                                     } else
                                     {
                                         Debug.LogWarning("Please change the Unity Tool to Move or Rotate");
