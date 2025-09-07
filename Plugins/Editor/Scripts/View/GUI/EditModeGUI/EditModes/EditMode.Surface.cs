@@ -124,8 +124,10 @@ namespace RealtimeCSG
         public void SelectAllSurfacesOfSelectedBrushes()
         {
             Undo.RecordObject(this, "Select all surfaces of selected brushes");
-            for (int i = surfaceStates.Length - 1; i >= 0; i--)
-                surfaceStates[i].SelectAll();
+            for (int i = surfaceStates.Length - 1; i >= 0; i--) {
+                if (surfaceStates[i].HaveSurfaceSelection)
+                    surfaceStates[i].SelectAll();
+            }
             
             UpdateSelectedSurfaces();
             UpdateLayouts();
