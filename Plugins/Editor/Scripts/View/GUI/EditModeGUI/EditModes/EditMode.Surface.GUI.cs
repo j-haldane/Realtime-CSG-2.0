@@ -433,6 +433,23 @@ namespace RealtimeCSG
 				if (currentTexGen.Scale.x == 0.0f) currentTexGen.Scale.x = 1.0f;
 				if (currentTexGen.Scale.y == 0.0f) currentTexGen.Scale.y = 1.0f;
 
+				
+				if (tool.slotSaveRequest == 1)
+				{
+					CSGSettings.MatSlot1 = material;
+					CSGSettings.DefaultMaterial = material;
+				} else
+				if (tool.slotSaveRequest == 2)
+				{
+					CSGSettings.MatSlot2 = material;
+				} else
+				if (tool.slotSaveRequest == 3)
+				{
+					CSGSettings.MatSlot3 = material;
+				}
+				tool.slotSaveRequest = 0;
+
+
 				const float scale_round = 10000.0f;
 				currentTexGen.Scale.x = Mathf.RoundToInt(currentTexGen.Scale.x * scale_round) / scale_round;
 				currentTexGen.Scale.y = Mathf.RoundToInt(currentTexGen.Scale.y * scale_round) / scale_round;

@@ -65,6 +65,7 @@ namespace RealtimeCSG
         [NonSerialized] Vector3			originalSurfacePoint;
         [NonSerialized] Vector3			snappingOffset;
         [NonSerialized] Vector3			snappingOffset2;
+        [NonSerialized] public int slotSaveRequest = 0;
         
         [NonSerialized] SelectedBrushSurface	lastSelectedSurface = null;
 

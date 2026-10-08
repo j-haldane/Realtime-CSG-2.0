@@ -219,6 +219,9 @@ namespace RealtimeCSG
         static public uint					CurveSides				= 10;
         static public ClipMode              ClipMode                = ClipMode.RemovePositive;
         static public Material				DefaultMaterial			= MaterialUtility.WallMaterial;
+        static public Material                MatSlot1            = MaterialUtility.WallMaterial;
+        static public Material                MatSlot2            = MaterialUtility.WallMaterial;
+        static public Material                MatSlot3            = MaterialUtility.WallMaterial;
 
         const TexGenFlags                   defaultTextGenFlagsState = TexGenFlags.WorldSpaceTexture;
         static public TexGenFlags           DefaultTexGenFlags      = defaultTextGenFlagsState;
