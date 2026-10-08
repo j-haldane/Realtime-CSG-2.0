@@ -19,6 +19,11 @@ namespace RealtimeCSG
 			{
 				{
 					GUILayout.BeginHorizontal(CSG_GUIStyleUtility.ContentEmpty);
+                    {
+						generator.BoxForceYPlane = EditorGUILayout.ToggleLeft(BoxForceYPlaneContent, generator.BoxForceYPlane, Width65);
+                    }
+					GUILayout.EndHorizontal();
+					GUILayout.BeginHorizontal(CSG_GUIStyleUtility.ContentEmpty);
 					{
 						GUILayout.Label(HeightContent, Width65);
 						var height = generator.HaveHeight ? generator.Height : GeometryUtility.CleanLength(generator.DefaultHeight);

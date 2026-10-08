@@ -26,6 +26,11 @@ namespace RealtimeCSG
 
 		protected override IShapeSettings ShapeSettings { get { return settings; } }
 		
+		public bool BoxForceYPlane {
+			get { return settings.boxForceYPlane; }
+			set { if (settings.boxForceYPlane == value) return; Undo.RecordObject(this, "Modified Force Y Plane"); settings.boxForceYPlane = value; }
+		}
+		
 		public float	Width
 		{
 			get
@@ -658,7 +663,14 @@ namespace RealtimeCSG
 							!float.IsNaN(worldPosition.z) && !float.IsInfinity(worldPosition.z))
 						{
 							if (hoverBuildPlane.normal.sqrMagnitude != 0)
+							{
 								buildPlane = hoverBuildPlane;
+								if (this.BoxForceYPlane)
+								{
+									buildPlane.normal = new Vector3(0f, 1f, 0f);
+									buildPlane.d = worldPosition.y;
+								}
+							}
 							CalculateWorldSpaceTangents(camera);
 
 							if (settings.vertices.Length == 0)

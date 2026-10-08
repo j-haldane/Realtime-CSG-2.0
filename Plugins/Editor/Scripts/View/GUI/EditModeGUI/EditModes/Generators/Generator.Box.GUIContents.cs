@@ -9,6 +9,8 @@ namespace RealtimeCSG
 {
 	internal sealed partial class GeneratorBoxGUI
 	{
+		private static readonly GUIContent BoxForceYPlaneContent = new GUIContent("YPlane");
+		
 		private static readonly GUIContent	LengthContent		= new GUIContent("Length (X)");
 		private static readonly ToolTip		LengthTooltip		= new ToolTip("Length (X)", "Set the length of the box, this is in the X direction.");
 		private static readonly GUIContent	HeightContent		= new GUIContent("Height (Y)");

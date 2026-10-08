@@ -13,7 +13,12 @@ namespace RealtimeCSG
         public Vector3[]	backupVertices			= new Vector3[0];
 		public Vector3[]	vertices				= new Vector3[0];
 		public int[]		vertexIDs				= new int[0];
-		public bool[]		onGeometryVertices		= new bool[0];	
+		public bool[]		onGeometryVertices		= new bool[0];
+
+		public bool boxForceYPlane {
+			get { return CSGSettings.BoxForceYPlane; }
+			set { if (CSGSettings.BoxForceYPlane == value) return; CSGSettings.BoxForceYPlane = value; CSGSettings.Save(); }
+		}
 		
 		public void AddPoint(Vector3 position)
         {
