@@ -1087,12 +1087,16 @@ namespace InternalRealtimeCSG
 			instance.CracksSolverCancellation?.Invoke();
 		}
 
-		private static bool AreBoundsEmpty(GeneratedMeshInstance instance)
+		// A flat mesh (e.g. a floor that is the only surface using a PhysicsMaterial) is still a valid triangle mesh
+		// collider, but PhysX can't build a convex hull from it.
+		private static bool AreBoundsEmpty(GeneratedMeshInstance instance, bool convex)
 		{
-			return
-				Mathf.Abs(instance.SharedMesh.bounds.size.x) <= MathConstants.EqualityEpsilon ||
-				Mathf.Abs(instance.SharedMesh.bounds.size.y) <= MathConstants.EqualityEpsilon ||
-				Mathf.Abs(instance.SharedMesh.bounds.size.z) <= MathConstants.EqualityEpsilon;
+			var size = instance.SharedMesh.bounds.size;
+			var flatAxes =
+				(Mathf.Abs(size.x) <= MathConstants.EqualityEpsilon ? 1 : 0) +
+				(Mathf.Abs(size.y) <= MathConstants.EqualityEpsilon ? 1 : 0) +
+				(Mathf.Abs(size.z) <= MathConstants.EqualityEpsilon ? 1 : 0);
+			return convex ? flatAxes > 0 : flatAxes > 1;
 		}
 
 		private static bool NeedCollider(RenderSurfaceType surfaceType)
@@ -1535,7 +1539,7 @@ namespace InternalRealtimeCSG
 			// TODO:	occludee/reflection probe static
 			
 			var meshColliderComponent	= instance.CachedMeshCollider;
-			var needMeshCollider		= !AreBoundsEmpty(instance) && NeedCollider(instance.RenderSurfaceType);
+			var needMeshCollider		= !AreBoundsEmpty(instance, owner.SetColliderConvex) && NeedCollider(instance.RenderSurfaceType);
 
 			if (needMeshCollider)
 			{
@@ -1612,6 +1616,9 @@ namespace InternalRealtimeCSG
 #endif
 			} else
 			{
+				// the cache is cleared when a GameObject is recycled, so look for a collider left over from its previous mesh
+				if (!meshColliderComponent)
+					gameObject.TryGetComponent(out meshColliderComponent);
 				if (meshColliderComponent) { meshColliderComponent.hideFlags = HideFlags.None; UnityEngine.Object.DestroyImmediate(meshColliderComponent); instance.Dirty = true; }
 				meshColliderComponent = null;
 			}
