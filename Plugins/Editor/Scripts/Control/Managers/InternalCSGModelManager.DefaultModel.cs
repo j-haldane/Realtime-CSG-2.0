@@ -131,9 +131,7 @@ if (currentPrefabStage != null)
 
 				var defaultFlags = //StaticEditorFlags.LightmapStatic |
 									StaticEditorFlags.BatchingStatic |
-									StaticEditorFlags.NavigationStatic |
 									StaticEditorFlags.OccludeeStatic |
-									StaticEditorFlags.OffMeshLinkGeneration |
 									StaticEditorFlags.ReflectionProbeStatic;
 				GameObjectUtility.SetStaticEditorFlags(sceneState.DefaultModel.gameObject, defaultFlags);
 

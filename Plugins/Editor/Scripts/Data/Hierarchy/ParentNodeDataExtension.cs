@@ -66,7 +66,7 @@ namespace RealtimeCSG
 				if (iterator.LastLoopCount != currentLoopCount)
 				{
 					var iteratorTransform			= iterator.Transform;
-					var iteratorParentTransformID	= iteratorTransform.parent == null ? 0 : iteratorTransform.parent.GetInstanceID();
+					var iteratorParentTransformID	= iteratorTransform.parent == null ? 0 : iteratorTransform.parent.GetEntityIdAsInt();
 					// Compare the unity parent transform to the stored parent transform
 					if (iteratorParent.TransformID != iteratorParentTransformID)
 					{
@@ -74,7 +74,7 @@ namespace RealtimeCSG
 						var defaultCSGModel = InternalCSGModelManager.GetDefaultCSGModelForObject(iteratorTransform);
 						if (defaultCSGModel != null &&
 							defaultCSGModel.transform != null)
-							defaultCSGInstanceID = defaultCSGModel.transform.GetInstanceID();
+							defaultCSGInstanceID = defaultCSGModel.transform.GetEntityIdAsInt();
 						if (defaultCSGInstanceID == 0 || defaultCSGInstanceID != iteratorParent.TransformID)
 						{
 							RemoveNode(node, top);
@@ -216,7 +216,7 @@ namespace RealtimeCSG
 			{
 				var ancestor = ancestors[ancestorDepth];
 				int childIndex;
-				if (!lastParent.FindSiblingIndex(ancestor, ancestor.GetSiblingIndex(), ancestor.GetInstanceID(), out childIndex))
+				if (!lastParent.FindSiblingIndex(ancestor, ancestor.GetSiblingIndex(), ancestor.GetEntityIdAsInt(), out childIndex))
 					break;
 					
 				lastParent = lastParent.ChildNodes[childIndex];
@@ -226,7 +226,7 @@ namespace RealtimeCSG
 			{
 				var newAncestor = new HierarchyItem(); 
 				newAncestor.Transform	= ancestors[ancestorDepth];
-				newAncestor.TransformID	= newAncestor.Transform.GetInstanceID();
+				newAncestor.TransformID	= newAncestor.Transform.GetEntityIdAsInt();
 				newAncestor.Parent		= lastParent;
 
 				if (!lastParent.AddChildItem(newAncestor))

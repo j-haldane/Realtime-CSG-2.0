@@ -55,7 +55,7 @@ namespace RealtimeCSG
 					)
 					continue;
 				
-				var symbol_string = PlayerSettings.GetScriptingDefineSymbolsForGroup(targetGroup);
+				var symbol_string = PlayerSettings.GetScriptingDefineSymbols(UnityEditor.Build.NamedBuildTarget.FromBuildTargetGroup(targetGroup));
 				if (symbol_string == null)
 					continue;
 
@@ -109,7 +109,7 @@ namespace RealtimeCSG
 
 				var newSymbolString = stringBuilder.ToString();
 				if (newSymbolString != symbol_string)
-					PlayerSettings.SetScriptingDefineSymbolsForGroup(targetGroup, newSymbolString);
+					PlayerSettings.SetScriptingDefineSymbols(UnityEditor.Build.NamedBuildTarget.FromBuildTargetGroup(targetGroup), newSymbolString);
 			}
 		}
 	}

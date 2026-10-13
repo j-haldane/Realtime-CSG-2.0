@@ -43,7 +43,7 @@ namespace InternalRealtimeCSG
 				return scene.GetRootGameObjects();
 			
 			var rootLookup = new HashSet<Transform>();
-			var transforms = Object.FindObjectsOfType<Transform>();
+			var transforms = Object.FindObjectsByType<Transform>();
 			for (int i = 0; i < transforms.Length;i++)
 				rootLookup.Add(transforms[i].root);
 
@@ -886,7 +886,7 @@ namespace InternalRealtimeCSG
 					continue;
 
 				if (ignoreUnrenderables && !ModelTraits.WillModelRender(model) &&
-					!Selection.Contains(model.gameObject.GetInstanceID()))
+					!Selection.Contains(model.gameObject.GetEntityId()))
 					continue;
 
 				__foundModels[foundModelCount] = model;
@@ -946,7 +946,7 @@ namespace InternalRealtimeCSG
                 return false;
 
             if (ignoreUnrenderables && !ModelTraits.WillModelRender(model) &&
-                !Selection.Contains(model.gameObject.GetInstanceID()))
+                !Selection.Contains(model.gameObject.GetEntityId()))
                 return false;
 
 			LegacyBrushIntersection[] modelIntersections;
@@ -1007,7 +1007,7 @@ namespace InternalRealtimeCSG
 					continue;
 					
 				if (ignoreUnrenderables && !ModelTraits.WillModelRender(model) &&
-					!Selection.Contains(model.gameObject.GetInstanceID()))
+					!Selection.Contains(model.gameObject.GetEntityId()))
 					continue;
 
 				LegacyBrushIntersection[] modelIntersections;

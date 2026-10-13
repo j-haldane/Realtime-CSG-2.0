@@ -704,7 +704,7 @@ namespace InternalRealtimeCSG
 			PhysicsMaterial physicsMaterial = null;
 			if (meshDescription.surfaceParameter != 0)
 			{
-				var obj = EditorUtility.InstanceIDToObject(meshDescription.surfaceParameter);
+				var obj = CSGEditorEntityIds.ObjectFromInt(meshDescription.surfaceParameter);
 				if (obj)
 				{
 					switch (meshDescription.meshQuery.LayerParameterIndex)
@@ -791,7 +791,7 @@ namespace InternalRealtimeCSG
 			}
 			
 			sharedMesh = new Mesh();
-			sharedMesh.name = $"<{baseName} generated {sharedMesh.GetInstanceID()}>";
+			sharedMesh.name = $"<{baseName} generated {sharedMesh.GetEntityIdAsInt()}>";
 			sharedMesh.MarkDynamic();
             if (editorOnly)
                 sharedMesh.hideFlags = HideFlags.DontSaveInBuild;
@@ -1115,11 +1115,6 @@ namespace InternalRealtimeCSG
 	            return modelStaticFlags;
 
 			var meshStaticFlags = modelStaticFlags;
-			var walkable =	renderSurfaceType != RenderSurfaceType.Hidden &&
-							renderSurfaceType != RenderSurfaceType.ShadowOnly &&
-							renderSurfaceType != RenderSurfaceType.Culled &&
-							renderSurfaceType != RenderSurfaceType.Trigger;
-			if (!walkable)	meshStaticFlags = meshStaticFlags & ~StaticEditorFlags.NavigationStatic;
 
 
             // This fixes a bug in 2018.3 where it tries to generate lightmaps for ShadowOnly surfaces ..
@@ -1141,7 +1136,7 @@ namespace InternalRealtimeCSG
 				return "null";
 			if (!mat)
 				return "invalid";
-			return mat.name + " " + mat.GetInstanceID().ToString();
+			return mat.name + " " + mat.GetEntityIdAsInt().ToString();
 		}
 
 		public static void ClearUVs(CSGModel model)
@@ -1656,7 +1651,7 @@ namespace InternalRealtimeCSG
 			var builder = new System.Text.StringBuilder();
 			builder.Append(instance.RenderSurfaceType);
 			builder.Append(' ');
-			builder.Append(instance.GetInstanceID());
+			builder.Append(instance.GetEntityIdAsInt());
 
 			if (instance.PhysicsMaterial)
 			{
@@ -1666,7 +1661,7 @@ namespace InternalRealtimeCSG
 			}
 			if (renderMaterial)
 			{
-				builder.AppendFormat(" Material [{0} {1}]", renderMaterial.name, renderMaterial.GetInstanceID());
+				builder.AppendFormat(" Material [{0} {1}]", renderMaterial.name, renderMaterial.GetEntityIdAsInt());
 			}
 
 			//builder.AppendFormat(" Key {0}", instance.GenerateKey().GetHashCode());

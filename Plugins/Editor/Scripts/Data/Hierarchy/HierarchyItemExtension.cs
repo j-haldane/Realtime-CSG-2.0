@@ -192,7 +192,7 @@ namespace RealtimeCSG
 		public static void Init(this HierarchyItem self, CSGNode node, Int32 nodeID)
 		{
 			self.Transform		= node.transform;
-			self.TransformID	= node.transform.GetInstanceID();
+			self.TransformID	= node.transform.GetEntityIdAsInt();
 			self.NodeID			= nodeID;
 		}
 	}

@@ -99,7 +99,7 @@ namespace UnityFBXExporter
 				if(copyMaterials)
 					materialName = gameObj.name + "_" + mat.name;
 
-				int referenceId = Mathf.Abs(mat.GetInstanceID());
+				int referenceId = Mathf.Abs(mat.GetEntityIdAsInt());
 
                 var color = Color.white;
                 if (mat.HasProperty("_Color"))
@@ -222,7 +222,7 @@ namespace UnityFBXExporter
 			StringBuilder objectsSb = new StringBuilder();
 			StringBuilder connectionsSb = new StringBuilder();
 
-			int materialId = Mathf.Abs(material.GetInstanceID());
+			int materialId = Mathf.Abs(material.GetEntityIdAsInt());
 
 			Texture mainTexture = material.GetTexture("_MainTex");
 

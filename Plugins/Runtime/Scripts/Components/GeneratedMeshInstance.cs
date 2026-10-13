@@ -174,8 +174,8 @@ namespace InternalRealtimeCSG
 
 		public bool IsValid()
 		{
-			if ((!PhysicsMaterial || PhysicsMaterial.GetInstanceID() != 0) &&
-				(!RenderMaterial  || RenderMaterial .GetInstanceID() != 0))
+			if ((!PhysicsMaterial || PhysicsMaterial.GetEntityIdAsInt() != 0) &&
+				(!RenderMaterial  || RenderMaterial .GetEntityIdAsInt() != 0))
 			{
                 if (SharedMesh)
                 {
@@ -183,7 +183,7 @@ namespace InternalRealtimeCSG
                         return false;
                 } else
                 if (!ReferenceEquals(SharedMesh, null) &&
-                    SharedMesh.GetInstanceID() != 0)
+                    SharedMesh.GetEntityIdAsInt() != 0)
                     return false;
 				return true;
 			}
@@ -211,11 +211,11 @@ namespace InternalRealtimeCSG
             if (RenderSurfaceType == RenderSurfaceType.Collider ||
                 RenderSurfaceType == RenderSurfaceType.Trigger)
             {
-                if (!ReferenceEquals(PhysicsMaterial, null)) { if (PhysicsMaterial) MeshDescription.surfaceParameter = PhysicsMaterial.GetInstanceID(); }
+                if (!ReferenceEquals(PhysicsMaterial, null)) { if (PhysicsMaterial) MeshDescription.surfaceParameter = PhysicsMaterial.GetEntityIdAsInt(); }
             } else
             { 
-			    if      (!ReferenceEquals(RenderMaterial,  null)) { if (RenderMaterial)  MeshDescription.surfaceParameter = RenderMaterial .GetInstanceID(); }
-			    else if (!ReferenceEquals(PhysicsMaterial, null)) { if (PhysicsMaterial) MeshDescription.surfaceParameter = PhysicsMaterial.GetInstanceID(); }
+			    if      (!ReferenceEquals(RenderMaterial,  null)) { if (RenderMaterial)  MeshDescription.surfaceParameter = RenderMaterial .GetEntityIdAsInt(); }
+			    else if (!ReferenceEquals(PhysicsMaterial, null)) { if (PhysicsMaterial) MeshDescription.surfaceParameter = PhysicsMaterial.GetEntityIdAsInt(); }
             }
 		}
 

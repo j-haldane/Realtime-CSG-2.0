@@ -167,7 +167,7 @@ namespace RealtimeCSG
 			if (outlines2D == null)
 				Update();
 
-			var instanceID = Mathf.Abs(brush.GetInstanceID());
+			var instanceID = Mathf.Abs(brush.GetEntityIdAsInt());
 			return outlines2D[instanceID % outlines2D.Length];
 		}
 

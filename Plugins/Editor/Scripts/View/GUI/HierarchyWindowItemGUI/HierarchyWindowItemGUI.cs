@@ -7,12 +7,12 @@ namespace RealtimeCSG
 {
 	internal sealed class HierarchyWindowItemGUI
 	{
-		internal static void OnHierarchyWindowItemOnGUI(int instanceID, Rect selectionRect)
+		internal static void OnHierarchyWindowItemOnGUI(EntityId entityId, Rect selectionRect)
 		{
 			if (EditorApplication.isPlayingOrWillChangePlaymode)
 				return;
 
-			var o = EditorUtility.InstanceIDToObject(instanceID) as GameObject;
+			var o = EditorUtility.EntityIdToObject(entityId) as GameObject;
 
 			if (selectionRect.Contains(Event.current.mousePosition))
 			{

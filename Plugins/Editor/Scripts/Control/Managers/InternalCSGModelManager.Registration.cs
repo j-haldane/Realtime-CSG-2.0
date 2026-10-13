@@ -159,9 +159,7 @@ namespace RealtimeCSG
 			var model = gameObject.AddComponent<CSGModel>();
 			StaticEditorFlags defaultFlags = //StaticEditorFlags.LightmapStatic |
 												StaticEditorFlags.BatchingStatic |
-												StaticEditorFlags.NavigationStatic |
 												StaticEditorFlags.OccludeeStatic |
-												StaticEditorFlags.OffMeshLinkGeneration |
 												StaticEditorFlags.ReflectionProbeStatic;
 			GameObjectUtility.SetStaticEditorFlags(gameObject, defaultFlags);
 			return model;
@@ -230,7 +228,7 @@ namespace RealtimeCSG
 			{
 				dirty = component.hierarchyItem.TransformInitialized || dirty;
 				component.hierarchyItem.Transform	= component.transform;
-				component.hierarchyItem.TransformID	= component.transform.GetInstanceID();
+				component.hierarchyItem.TransformID	= component.transform.GetEntityIdAsInt();
 				component.hierarchyItem.NodeID		= component.brushNodeID;
                 component.hierarchyItem.TransformInitialized = true;
 
@@ -345,7 +343,7 @@ namespace RealtimeCSG
 				component.operationNodeID != CSGNode.InvalidNodeID)
 			{
 				component.ParentData.Transform		= component.transform;
-				component.ParentData.TransformID	= component.transform.GetInstanceID();
+				component.ParentData.TransformID	= component.transform.GetEntityIdAsInt();
 				component.ParentData.NodeID			= component.operationNodeID;
 			}
 		}
@@ -440,7 +438,7 @@ namespace RealtimeCSG
 				component.modelNodeID != CSGNode.InvalidNodeID)
 			{
 				component.parentData.Transform		= component.transform;
-				component.parentData.TransformID	= component.transform.GetInstanceID();
+				component.parentData.TransformID	= component.transform.GetEntityIdAsInt();
 				component.parentData.NodeID			= component.modelNodeID;
 			}
 		}
@@ -494,7 +492,7 @@ namespace RealtimeCSG
 				return;
 			}
 
-			if (!External.GenerateBrush(brush.GetInstanceID(), out brush.brushNodeID))
+			if (!External.GenerateBrush(brush.GetEntityIdAsInt(), out brush.brushNodeID))
 			{
 				Debug.LogError("Failed to generate ID for brush", brush);
 				return;
@@ -582,7 +580,7 @@ namespace RealtimeCSG
 				return;
 			}
 
-			if (!External.GenerateOperation(op.GetInstanceID(), out op.operationNodeID))
+			if (!External.GenerateOperation(op.GetEntityIdAsInt(), out op.operationNodeID))
 			{
 				Debug.LogError("Failed to generate ID for operation");
 				return;
@@ -654,7 +652,7 @@ namespace RealtimeCSG
             if (!model.DefaultPhysicsMaterial)
                 model.DefaultPhysicsMaterial = MaterialUtility.DefaultPhysicsMaterial;
 
-            if (!External.GenerateModel(model.GetInstanceID(), out model.modelNodeID))
+            if (!External.GenerateModel(model.GetEntityIdAsInt(), out model.modelNodeID))
 			{
 				Debug.LogError("Failed to generate ID for model named " + model.name);
 				return;
@@ -698,7 +696,7 @@ namespace RealtimeCSG
 			if (brushMeshID != CSGNode.InvalidNodeID)
 				return External.UpdateBrushMesh(brushMeshID, brushMesh);
 
-			brushMeshID = External.CreateBrushMesh(brush.GetInstanceID(), brushMesh);
+			brushMeshID = External.CreateBrushMesh(brush.GetEntityIdAsInt(), brushMesh);
 			return External.SetBrushMeshID(brush.brushNodeID, brushMeshID);
 		}
 		#endregion

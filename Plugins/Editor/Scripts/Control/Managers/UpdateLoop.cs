@@ -72,8 +72,8 @@ namespace RealtimeCSG
     #endif
 #endif
 
-            EditorApplication.hierarchyWindowItemOnGUI	-= HierarchyWindowItemGUI.OnHierarchyWindowItemOnGUI;
-			EditorApplication.hierarchyWindowItemOnGUI	+= HierarchyWindowItemGUI.OnHierarchyWindowItemOnGUI;
+            EditorApplication.hierarchyWindowItemByEntityIdOnGUI	-= HierarchyWindowItemGUI.OnHierarchyWindowItemOnGUI;
+			EditorApplication.hierarchyWindowItemByEntityIdOnGUI	+= HierarchyWindowItemGUI.OnHierarchyWindowItemOnGUI;
 			
 			UnityCompilerDefineManager.UpdateUnityDefines();
 		}
@@ -103,7 +103,7 @@ namespace RealtimeCSG
 #else
 			EditorApplication.hierarchyWindowChanged	-= OnHierarchyWindowChanged;
 #endif
-			EditorApplication.hierarchyWindowItemOnGUI	-= HierarchyWindowItemGUI.OnHierarchyWindowItemOnGUI;
+			EditorApplication.hierarchyWindowItemByEntityIdOnGUI	-= HierarchyWindowItemGUI.OnHierarchyWindowItemOnGUI;
 
 #if UNITY_2019_1_OR_NEWER
 			SceneView.duringSceneGui					-= SceneViewEventHandler.OnScene;

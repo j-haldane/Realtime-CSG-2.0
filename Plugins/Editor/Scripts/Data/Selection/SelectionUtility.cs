@@ -343,7 +343,7 @@ namespace RealtimeCSG
 
 			for (int i = 0; i < selected.Count; i++) // we keep adding parents, and their parents until we hit the root-objects
 			{
-				selectedIDs.Add(selected[i].GetInstanceID());
+				selectedIDs.Add(selected[i].GetEntityIdAsInt());
 				var transform = selected[i].transform;
 				var parent    = transform.parent;
 				if (parent == null)
@@ -365,7 +365,7 @@ namespace RealtimeCSG
 						if (!gameObject.activeInHierarchy || (gameObject.hideFlags != HideFlags.None))
 							continue;
 
-						if (selectedIDs.Contains(gameObject.GetInstanceID()))
+						if (selectedIDs.Contains(gameObject.GetEntityIdAsInt()))
 							continue;
 
 						Undo.RecordObject(gameObject, "Hiding Object");
@@ -387,13 +387,13 @@ namespace RealtimeCSG
             
 			gameobject = SceneQueryUtility.FindSelectionBase(gameobject);
 
-            var selectedObjectsOnClick = new List<int>(Selection.instanceIDs);
+            var selectedObjectsOnClick = new List<EntityId>(Selection.entityIds);
 			bool addedSelection = false;
 			if (EditorGUI.actionKey)
 			{
 				if (gameobject != null)
 				{
-					var instanceID = gameobject.GetInstanceID();
+					var instanceID = gameobject.GetEntityId();
 					if (selectedObjectsOnClick.Contains(instanceID))
 					{
 						selectedObjectsOnClick.Remove(instanceID);
@@ -407,7 +407,7 @@ namespace RealtimeCSG
 					if (selectedObjectsOnClick.Count == 0)
 						Selection.activeTransform = null;
 					else
-						Selection.instanceIDs = selectedObjectsOnClick.ToArray();
+						Selection.entityIds = selectedObjectsOnClick.ToArray();
 					Event.current.Use();
 				}
 			}
@@ -416,9 +416,9 @@ namespace RealtimeCSG
 			{
 				if (gameobject != null)
 				{
-					var instanceID = gameobject.GetInstanceID();
+					var instanceID = gameobject.GetEntityId();
 					selectedObjectsOnClick.Add(instanceID);
-					Selection.instanceIDs = selectedObjectsOnClick.ToArray();
+					Selection.entityIds = selectedObjectsOnClick.ToArray();
 					addedSelection = true;
 					Event.current.Use();
 				}
@@ -428,9 +428,9 @@ namespace RealtimeCSG
 			{
 				if (gameobject != null)
 				{
-					var instanceID = gameobject.GetInstanceID();
+					var instanceID = gameobject.GetEntityId();
 					selectedObjectsOnClick.Remove(instanceID);
-					Selection.instanceIDs = selectedObjectsOnClick.ToArray();
+					Selection.entityIds = selectedObjectsOnClick.ToArray();
 					Event.current.Use();
 					return;
 				}

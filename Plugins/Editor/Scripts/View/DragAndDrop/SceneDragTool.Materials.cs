@@ -465,7 +465,7 @@ namespace RealtimeCSG
 				return "null";
 			if (!mat)
 				return "invalid";
-			return mat.name + " " + mat.GetInstanceID().ToString();
+			return mat.name + " " + mat.GetEntityIdAsInt().ToString();
 		}
 
 		bool UndoRevert()

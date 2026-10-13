@@ -522,14 +522,14 @@ namespace UnityFBXExporter
 							continue;
 						}
 						
-						int referenceId = Mathf.Abs(mat.GetInstanceID());
+						int referenceId = Mathf.Abs(mat.GetEntityIdAsInt());
 						tempConnectionsSb.AppendLine("\t;Material::" + mat.name + ", Model::" + mesh.name);
 						tempConnectionsSb.AppendLine("\tC: \"OO\"," + referenceId + "," + modelId);
 						tempConnectionsSb.AppendLine();
 					}
 				} else
 				{
-					int referenceId = Mathf.Abs(colliderMaterial.GetInstanceID());
+					int referenceId = Mathf.Abs(colliderMaterial.GetEntityIdAsInt());
 					tempConnectionsSb.AppendLine("\t;Material::" + colliderMaterial.name + ", Model::" + mesh.name);
 					tempConnectionsSb.AppendLine("\tC: \"OO\"," + referenceId + "," + modelId);
 					tempConnectionsSb.AppendLine();
