@@ -1059,12 +1059,16 @@ namespace InternalRealtimeCSG
             return !instance.hasUV2 && instance.renderSurfaceType == RenderSurfaceType.Normal;
         }
 
-        private static bool AreBoundsEmpty(GeneratedMeshInstance instance)
+        // A flat mesh (e.g. a floor that is the only surface using a PhysicsMaterial) is still a valid triangle mesh
+        // collider, but PhysX can't build a convex hull from it.
+        private static bool AreBoundsEmpty(GeneratedMeshInstance instance, bool convex)
         {
-            return
-                Mathf.Abs(instance.sharedMesh.bounds.size.x) <= MathConstants.EQUALITY_EPSILON
-             || Mathf.Abs(instance.sharedMesh.bounds.size.y) <= MathConstants.EQUALITY_EPSILON
-             || Mathf.Abs(instance.sharedMesh.bounds.size.z) <= MathConstants.EQUALITY_EPSILON;
+            Vector3 size = instance.sharedMesh.bounds.size;
+            int flatAxes =
+                (Mathf.Abs(size.x) <= MathConstants.EQUALITY_EPSILON ? 1 : 0)
+              + (Mathf.Abs(size.y) <= MathConstants.EQUALITY_EPSILON ? 1 : 0)
+              + (Mathf.Abs(size.z) <= MathConstants.EQUALITY_EPSILON ? 1 : 0);
+            return convex ? flatAxes > 0 : flatAxes > 1;
         }
 
         private static bool NeedCollider(RenderSurfaceType surfaceType)
@@ -1525,7 +1529,7 @@ namespace InternalRealtimeCSG
             // TODO: occludee/reflection probe static
 
             MeshCollider meshColliderComponent = instance.cachedMeshCollider;
-            bool         needMeshCollider      = !AreBoundsEmpty(instance) && NeedCollider(instance.renderSurfaceType);
+            bool         needMeshCollider      = !AreBoundsEmpty(instance, owner.SetColliderConvex) && NeedCollider(instance.renderSurfaceType);
 
             if(needMeshCollider)
             {
@@ -1600,6 +1604,12 @@ namespace InternalRealtimeCSG
             }
             else
             {
+                // the cache is cleared when a GameObject is recycled, so look for a collider left over from its previous mesh
+                if(!meshColliderComponent)
+                {
+                    gameObject.TryGetComponent(out meshColliderComponent);
+                }
+
                 if(meshColliderComponent)
                 {
                     meshColliderComponent.hideFlags = HideFlags.None;

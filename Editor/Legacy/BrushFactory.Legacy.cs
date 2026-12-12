@@ -1,3 +1,4 @@
+using System;
 using InternalRealtimeCSG;
 using UnityEngine;
 using RealtimeCSG.Components;
@@ -450,6 +451,10 @@ namespace RealtimeCSG.Legacy
 
 #endregion
 
+        /// <summary>Picks the [UnityEngine.PhysicsMaterial](https://docs.unity3d.com/ScriptReference/PhysicsMaterial.html) for a surface that has none, from its render [UnityEngine.Material](https://docs.unity3d.com/ScriptReference/Material.html).</summary>
+        /// <remarks>Collider meshes are split per unique PhysicsMaterial, so this lets a project split them by surface type. Return null to fall back to the model's default PhysicsMaterial.</remarks>
+        public static Func<Material, PhysicsMaterial> PhysicsMaterialResolver;
+
         /// <summary>Converts a <see cref="RealtimeCSG.Legacy.ControlMesh"/>/<see cref="RealtimeCSG.Legacy.Shape"/> pair into a <see cref="RealtimeCSG.Foundation.BrushMesh"/>.</summary>
         /// <param name="controlMesh">A legacy <see cref="RealtimeCSG.Legacy.ControlMesh"/> that describes the shape of the <see cref="RealtimeCSG.Foundation.BrushMesh"/>.</param>
         /// <param name="shape">A legacy <see cref="RealtimeCSG.Legacy.Shape"/> that describes the surfaces in the <see cref="RealtimeCSG.Foundation.BrushMesh"/>.</param>
@@ -504,6 +509,11 @@ namespace RealtimeCSG.Legacy
                 int         texGenIndex = surface.TexGenIndex;
                 TexGen      texGen      = texgens[texGenIndex];
                 TexGenFlags flags       = texgenFlags[texGenIndex];
+
+                if(!texGen.PhysicsMaterial && PhysicsMaterialResolver != null)
+                {
+                    texGen.PhysicsMaterial = PhysicsMaterialResolver(texGen.RenderMaterial);
+                }
 
                 if(!texGen.PhysicsMaterial)
                 {
