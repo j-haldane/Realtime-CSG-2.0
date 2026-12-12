@@ -618,7 +618,7 @@ namespace RealtimeCSG
                 {
                     if(_lastSelectedSurface.surfacePlane.HasValue)
                     {
-                        SurfaceUtility.CopyLastMaterial(intersection.brush, intersection.surfaceIndex, _lastSelectedSurface.brush, _lastSelectedSurface.surfaceIndex);
+                        SurfaceUtility.CopyLastMaterial(intersection.brush, intersection.surfaceIndex, intersection.worldPlane, _lastSelectedSurface.brush, _lastSelectedSurface.surfaceIndex, _lastSelectedSurface.surfacePlane.Value);
 
                         InternalCSGModelManager.RefreshMeshes();
                     }
