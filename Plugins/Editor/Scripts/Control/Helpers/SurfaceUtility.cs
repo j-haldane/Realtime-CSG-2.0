@@ -638,6 +638,104 @@ namespace RealtimeCSG
             }
         }
 
+        // Smear (hold G and drag): give the destination surface the source texture folded across their
+        // shared edge, as if the source surface were bent around the edge like paper.
+        //
+        // Replaces the old flipX = dot(srcNormal, dstNormal) < 0 heuristic, which mirrored the texture
+        // whenever the faces met at a sharp edge (normals more than 90 degrees apart) and ignored the
+        // surface-inverted flags, and the angle-matching step, which measured the rotation in texture
+        // space but applied it before the scale (wrong for non-uniform texture scale).
+        static bool SmearTexGen(CSGPlane srcWorldPlane, bool srcInverted, Matrix4x4 srcBrushFromModel, Matrix4x4 srcModelFromWorld,
+                                TexGen srcTexGen, TexGenFlags srcTexGenFlags, Surface srcSurface,
+                                CSGPlane dstWorldPlane, bool dstInverted, Matrix4x4 dstBrushFromModel,
+                                Matrix4x4 dstWorldFromModel, Matrix4x4 dstModelFromWorld,
+                                ref TexGen dstTexGen, TexGenFlags dstTexGenFlags, Surface dstSurface)
+        {
+            var srcLength = srcWorldPlane.normal.magnitude;
+            var dstLength = dstWorldPlane.normal.magnitude;
+            if (srcLength < 1e-8f || dstLength < 1e-8f)
+                return false;
+            var srcNormal = srcWorldPlane.normal / srcLength; var srcD = srcWorldPlane.d / srcLength;
+            var dstNormal = dstWorldPlane.normal / dstLength; var dstD = dstWorldPlane.d / dstLength;
+
+            // Normals of the sides the user actually sees (surfaces of subtractive brushes are seen from behind)
+            var srcVisible = srcInverted ? -srcNormal : srcNormal;
+            var dstVisible = dstInverted ? -dstNormal : dstNormal;
+
+            // srcWorld_From_dstWorld "unfolds" the destination plane onto the source plane
+            Matrix4x4 srcWorld_From_dstWorld;
+            Vector3 worldOrigin, worldDirection1;
+            var edgeDirection = Vector3.Cross(srcNormal, dstNormal);
+            var det = edgeDirection.sqrMagnitude;
+            if (det > 1e-8f)
+            {
+                // A point on the shared edge, and the rotation about that edge that takes dst onto src
+                worldOrigin     = ((Vector3.Cross(edgeDirection, srcNormal) * dstD) +
+                                   (Vector3.Cross(dstNormal, edgeDirection) * srcD)) / det;
+                worldDirection1 = edgeDirection.normalized;
+                var fold        = Quaternion.FromToRotation(dstVisible, srcVisible);
+                srcWorld_From_dstWorld = Matrix4x4.Translate(worldOrigin) * Matrix4x4.Rotate(fold) * Matrix4x4.Translate(-worldOrigin);
+            } else
+            {
+                // Parallel planes: project straight onto the source plane, p - n * (n.p - d)
+                worldOrigin = dstNormal * dstD;
+                Vector3 tangent, binormal;
+                GeometryUtility.CalculateTangents(dstNormal, out tangent, out binormal);
+                worldDirection1 = tangent;
+                var n = srcNormal;
+                srcWorld_From_dstWorld = new Matrix4x4()
+                {
+                    m00 = 1 - n.x * n.x, m01 =   - n.x * n.y, m02 =   - n.x * n.z, m03 = n.x * srcD,
+                    m10 =   - n.y * n.x, m11 = 1 - n.y * n.y, m12 =   - n.y * n.z, m13 = n.y * srcD,
+                    m20 =   - n.z * n.x, m21 =   - n.z * n.y, m22 = 1 - n.z * n.z, m23 = n.z * srcD,
+                    m30 = 0, m31 = 0, m32 = 0, m33 = 1
+                };
+            }
+            var worldDirection2 = Vector3.Cross(dstNormal, worldDirection1).normalized;
+
+            // Wanted mapping for the destination: dst model space -> world -> unfold -> src model space -> src texture space
+            var srcTexture_From_Model = GetModelToTextureSpaceMatrix(srcTexGen, srcTexGenFlags, srcSurface, srcBrushFromModel);
+            var wanted = srcTexture_From_Model * srcModelFromWorld * srcWorld_From_dstWorld * dstWorldFromModel;
+
+            // Three points on the destination plane (dst model space)
+            var q0 = dstModelFromWorld.MultiplyPoint(worldOrigin);
+            var q1 = dstModelFromWorld.MultiplyPoint(worldOrigin + worldDirection1);
+            var q2 = dstModelFromWorld.MultiplyPoint(worldOrigin + worldDirection2);
+
+            var uv0 = (Vector2)wanted.MultiplyPoint(q0);
+            var uv1 = (Vector2)wanted.MultiplyPoint(q1) - uv0;
+            var uv2 = (Vector2)wanted.MultiplyPoint(q2) - uv0;
+
+            var dstPlane_From_Model = GenerateModelSpaceToPlaneSpaceMatrix(dstSurface, dstTexGenFlags, dstBrushFromModel);
+            var p0 = (Vector2)dstPlane_From_Model.MultiplyPoint(q0);
+            var p1 = (Vector2)dstPlane_From_Model.MultiplyPoint(q1) - p0;
+            var p2 = (Vector2)dstPlane_From_Model.MultiplyPoint(q2) - p0;
+
+            // Solve A * [p1 p2] = [uv1 uv2] for the 2x2 plane-to-texture matrix A
+            var pdet = p1.x * p2.y - p2.x * p1.y;
+            if (Mathf.Abs(pdet) < 1e-10f)
+                return false;
+            var a00 = ( uv1.x * p2.y - uv2.x * p1.y) / pdet;
+            var a01 = (-uv1.x * p2.x + uv2.x * p1.x) / pdet;
+            var a10 = ( uv1.y * p2.y - uv2.y * p1.y) / pdet;
+            var a11 = (-uv1.y * p2.x + uv2.y * p1.x) / pdet;
+
+            // Decompose A into TexGen form: A = diag(-Scale.x, Scale.y) * R, R = [[c, s], [-s, c]], r = -RotationAngle
+            var scaleXMagnitude = Mathf.Sqrt(a00 * a00 + a01 * a01);
+            if (scaleXMagnitude < 1e-10f)
+                return false;
+            var scaleX = (dstTexGen.Scale.x < 0 ? -1f : 1f) * scaleXMagnitude;   // keep the existing sign convention
+            var c = -a00 / scaleX;
+            var s = -a01 / scaleX;
+            var scaleY = (-a10 * s) + (a11 * c);
+
+            dstTexGen.Scale         = new Vector2(scaleX, scaleY);
+            dstTexGen.RotationAngle = -Mathf.Atan2(s, c) * Mathf.Rad2Deg;
+            dstTexGen.Translation   = uv0 - new Vector2((a00 * p0.x) + (a01 * p0.y), (a10 * p0.x) + (a11 * p0.y));
+            return true;
+        }
+
+
         public static bool CopyLastMaterial(CSGBrush dstBrush, int dstSurfaceIndex, CSGPlane dstWorldIntersectionPlane,
                                             CSGBrush srcBrush, int srcSurfaceIndex, CSGPlane srcWorldIntersectionPlane,
                                             bool registerUndo = true)
@@ -723,50 +821,10 @@ namespace RealtimeCSG
             var srcWorldPlane	= GeometryUtility.InverseTransformPlane(srcBrushFromWorld, srcLocalPlane);
             var dstWorldPlane	= GeometryUtility.InverseTransformPlane(dstBrushFromWorld, dstLocalPlane);
             
-            var dstNormal	    = dstWorldPlane.normal;
-            var srcNormal	    = srcWorldPlane.normal;
-
-
-            Vector3 srcWorldPoint1, srcWorldPoint2;
-            Vector3 dstWorldPoint1, dstWorldPoint2;
-            bool flipX;
-            var edgeDirection   = Vector3.Cross(srcNormal, dstNormal);
-            var det             = edgeDirection.sqrMagnitude;
-            if (det < MathConstants.AlignmentTestEpsilon)
-            {
-                var tangent = GeometryUtility.CalculateTangent(srcNormal);
-                // Find 2 pairs of points on each plane, assumes planes are perfectly aligned
-                srcWorldPoint1 = srcWorldPlane.pointOnPlane;
-                srcWorldPoint2 = GeometryUtility.ProjectPointOnPlane(srcWorldPlane, srcWorldPoint1 + tangent);
-
-                dstWorldPoint1 = GeometryUtility.ProjectPointOnPlane(dstWorldPlane, srcWorldPoint1);
-                dstWorldPoint2 = GeometryUtility.ProjectPointOnPlane(dstWorldPlane, srcWorldPoint2);
-            } else
-            {
-                // Find two points on the intersection between two planes
-                srcWorldPoint1 = ((Vector3.Cross(edgeDirection, srcNormal) * dstWorldPlane.d) +
-                                  (Vector3.Cross(dstNormal, edgeDirection) * srcWorldPlane.d)) / det;
-                srcWorldPoint2 = srcWorldPoint1 + edgeDirection.normalized;
-
-                dstWorldPoint1 = srcWorldPoint1;
-                dstWorldPoint2 = srcWorldPoint2;
-            }
-
-            flipX = Vector3.Dot(dstNormal, srcNormal) < 0;
-
-            var srcModelPoint1 = srcModelFromWorld.MultiplyPoint(srcWorldPoint1);
-            var srcModelPoint2 = srcModelFromWorld.MultiplyPoint(srcWorldPoint2);
-
-            var dstModelPoint1 = dstModelFromWorld.MultiplyPoint(dstWorldPoint1);
-            var dstModelPoint2 = dstModelFromWorld.MultiplyPoint(dstWorldPoint2);
-
-            var scale = dstBrushScale;
-            scale.x /= srcBrushScale.x; if (float.IsNaN(scale.x) || float.IsInfinity(scale.x)) scale.x = 1;
-            scale.y /= srcBrushScale.y; if (float.IsNaN(scale.y) || float.IsInfinity(scale.y)) scale.y = 1;
-            scale.z /= srcBrushScale.z; if (float.IsNaN(scale.z) || float.IsInfinity(scale.z)) scale.z = 1;
-
-            if (AlignTextureSpaces(srcBrushFromModel,     srcTexGens[srcTexGenIndex], srcTexGenFlags[srcTexGenIndex], ref srcSurfaces[srcSurfaceIndex], srcModelPoint1, srcModelPoint2,
-                                   dstBrushFromModel, ref dstTexGens[dstTexGenIndex], dstTexGenFlags[dstTexGenIndex], ref dstSurfaces[dstSurfaceIndex], dstModelPoint1, dstModelPoint2, flipX, scale))
+            if (SmearTexGen(srcWorldPlane, srcSurfaceInverted, srcBrushFromModel, srcModelFromWorld,
+                            srcTexGens[srcTexGenIndex], srcTexGenFlags[srcTexGenIndex], srcSurfaces[srcSurfaceIndex],
+                            dstWorldPlane, dstSurfaceInverted, dstBrushFromModel, dstWorldFromModel, dstModelFromWorld,
+                            ref dstTexGens[dstTexGenIndex], dstTexGenFlags[dstTexGenIndex], dstSurfaces[dstSurfaceIndex]))
             {
                 if (dstTexGens.Length != dstTexGenFlags.Length)
                 {
