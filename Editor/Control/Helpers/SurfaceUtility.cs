@@ -989,6 +989,61 @@ namespace RealtimeCSG
 
         private static readonly Dictionary<CSGBrush, List<int>> brushSurfaces = new Dictionary<CSGBrush, List<int>>();
 
+        public static bool ScaleSurfaces(SelectedBrushSurface[] selectedSurfaces, RotationCircle rotationCircle, Vector3 oldWorldPosition, Vector3 newWorldPosition)
+        {
+            if(selectedSurfaces.Length == 0)
+            {
+                return false;
+            }
+
+            Dictionary<CSGBrush, List<int>> brushSurfaces = new Dictionary<CSGBrush, List<int>>();
+
+            for(int s = 0; s < selectedSurfaces.Length; s++)
+            {
+                CSGBrush brush        = selectedSurfaces[s].brush;
+                int      surfaceIndex = selectedSurfaces[s].surfaceIndex;
+
+                if(!brushSurfaces.TryGetValue(brush, out List<int> indices))
+                {
+                    indices = new List<int>();
+                    brushSurfaces.Add(brush, indices);
+                }
+
+                indices.Add(surfaceIndex);
+            }
+
+            bool modified = false;
+
+            foreach(KeyValuePair<CSGBrush, List<int>> pair in brushSurfaces)
+            {
+                CSGBrush  brush          = pair.Key;
+                List<int> surfaceIndices = pair.Value;
+
+                if(brush.childData == null || brush.childData.modelTransform == null)
+                {
+                    continue;
+                }
+
+                Vector3 brushLocalNormal = brush.hierarchyItem.transform.InverseTransformVector(rotationCircle.rotateSurfaceNormal);
+                Shape   shape            = brush.shape;
+                Vector3 point1           = brush.hierarchyItem.transform.InverseTransformPoint(oldWorldPosition);
+                Vector3 point2           = brush.hierarchyItem.transform.InverseTransformPoint(newWorldPosition);
+
+                for(int s = 0; s < surfaceIndices.Count; s++)
+                {
+                    int surfaceIndex = surfaceIndices[s];
+
+                    if(Mathf.Abs(Vector3.Dot(brushLocalNormal, shape.surfaces[surfaceIndex].Plane.Normal)) > MathConstants.ANGLE_EPSILON)
+                    {
+                        ScaleTextureCoordAroundWorldPoint(brush, surfaceIndex, rotationCircle.rotateCenterPoint, point1, point2, ref brush.shape.surfaces[surfaceIndex]);
+                        modified = true;
+                    }
+                }
+            }
+
+            return modified;
+        }
+
         public static bool TranslateSurfaces(SelectedBrushSurface[] selectedSurfaces, Vector3 oldWorldPosition, Vector3 newWorldPosition)
         {
             if(selectedSurfaces == null || selectedSurfaces.Length == 0)
@@ -1418,6 +1473,41 @@ namespace RealtimeCSG
                 shape.texGens[texgenIndex].RotationAngle -= angle;
             }
 
+            if(!ConvertModelToTextureCoord(ref shape.texGens[texgenIndex], shape.texGenFlags[texgenIndex], ref shape.surfaces[surfaceIndex], localFromModel, modelCenter, out Vector2 newTextureCoordinate))
+            {
+                return false;
+            }
+
+            shape.texGens[texgenIndex].Translation += originalTextureCoordinate - newTextureCoordinate;
+
+            return true;
+        }
+
+        public static bool ScaleTextureCoordAroundWorldPoint(CSGBrush brush, int surfaceIndex, Vector3 worldCenter, Vector3 from, Vector3 to, ref Surface surface)
+        {
+            Shape     shape          = brush.shape;
+            Matrix4x4 modelFromWorld = brush.childData.modelTransform.worldToLocalMatrix;
+            Matrix4x4 worldFromModel = brush.childData.modelTransform.localToWorldMatrix;
+            Matrix4x4 localFromWorld = brush.transform.worldToLocalMatrix;
+            Matrix4x4 localFromModel = localFromWorld * worldFromModel;
+            int       texgenIndex    = shape.surfaces[surfaceIndex].TexGenIndex;
+
+            Vector3 modelCenter = modelFromWorld.MultiplyPoint(worldCenter);
+
+            if(!ConvertModelToTextureCoord(ref shape.texGens[texgenIndex], shape.texGenFlags[texgenIndex], ref shape.surfaces[surfaceIndex], localFromModel, modelCenter, out Vector2 originalTextureCoordinate))
+            {
+                return false;
+            }
+
+            Matrix4x4 srcLocalSpaceToTextureSpace = GetLocalToTextureSpaceMatrix(shape.texGens[texgenIndex], surface);
+
+            Vector3 textureSpaceFrom = srcLocalSpaceToTextureSpace.MultiplyPoint(from);
+            Vector3 textureSpaceTo   = srcLocalSpaceToTextureSpace.MultiplyPoint(to);
+
+            shape.texGens[texgenIndex].Scale.x += textureSpaceFrom.x - textureSpaceTo.x;
+            shape.texGens[texgenIndex].Scale.y += textureSpaceFrom.y - textureSpaceTo.y;
+
+            // keep the texel under the scale center where it was
             if(!ConvertModelToTextureCoord(ref shape.texGens[texgenIndex], shape.texGenFlags[texgenIndex], ref shape.surfaces[surfaceIndex], localFromModel, modelCenter, out Vector2 newTextureCoordinate))
             {
                 return false;

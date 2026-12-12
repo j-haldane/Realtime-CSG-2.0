@@ -785,6 +785,60 @@ namespace RealtimeCSG
             return true;
         }
 
+        private bool DragScaleTextureCoordinates(SceneView sceneView)
+        {
+            if(_hoverOnTarget == -1 || _hoverOnSurfaceIndex == -1)
+            {
+                return false;
+            }
+
+            CSGBrush brush = brushTargets[_hoverOnTarget];
+
+            if(brush.childData == null || brush.childData.modelTransform == null)
+            {
+                return false;
+            }
+
+            Transform modelTransform      = brush.childData.modelTransform;
+            Matrix4x4 modelTransformation = modelTransform.localToWorldMatrix;
+
+            if(_firstMove)
+            {
+                UpdateSelection(false);
+                CopyBackupTexgens();
+                TexGenState surfaceState = surfaceStates[_hoverOnTarget];
+                _originalSurfacePoint    = surfaceState.rayIntersectionWorldPoint;
+                _snappingOffset2         = surfaceState.rayIntersectionWorldPoint - _snappingOffset;
+                _firstMove               = false;
+            }
+
+            Shape       hoverOnShape       = brushTargets[_hoverOnTarget].shape;
+            int         hoverOnTexGenIndex = hoverOnShape.surfaces[_hoverOnSurfaceIndex].TexGenIndex;
+            TexGenState hoverSurfaceState  = surfaceStates[_hoverOnTarget];
+            TexGen      backupTexGen       = hoverSurfaceState.backupTexGens[hoverOnTexGenIndex];
+
+            Camera                 camera           = sceneView.camera;
+            SelectedBrushSurface[] selectedSurfaces = GetSelectedSurfaces();
+
+            if(selectedSurfaces.Length == 0 || !SceneQueryUtility.FindSurfaceIntersection(camera, brush, modelTransformation, _hoverOnSurfaceIndex, Event.current.mousePosition, out LegacySurfaceIntersection surfaceIntersection) || !_rotationCircle.UpdateRadius(backupTexGen, surfaceIntersection.worldIntersection))
+            {
+                return true;
+            }
+
+            Vector3 oldWorldPosition = _originalSurfacePoint - _snappingOffset2;
+            Vector3 newWorldPosition = surfaceIntersection.worldIntersection - _snappingOffset2;
+
+            newWorldPosition = GridUtility.FixPosition(newWorldPosition, modelTransform, oldWorldPosition);
+
+            using(new UndoGroup(selectedSurfaces, "Scaling surface"))
+            {
+                RestoreBackupTexgens();
+                SurfaceUtility.ScaleSurfaces(selectedSurfaces, _rotationCircle, oldWorldPosition, newWorldPosition);
+            }
+
+            return true;
+        }
+
         [NonSerialized] private readonly LineMeshManager _selectedVisibleLineMeshManager = new LineMeshManager();
         [NonSerialized] private readonly LineMeshManager _selectedInvisibleLineMeshManager = new LineMeshManager();
 
@@ -1254,7 +1308,7 @@ namespace RealtimeCSG
                         Undo.IncrementCurrentGroup();
                         _undoGroupIndex = Undo.GetCurrentGroup();
 
-                        if(Tools.current == Tool.Rotate)
+                        if(Tools.current == Tool.Rotate || Tools.current == Tool.Scale)
                         {
                             CSGBrush brush = brushTargets[_hoverOnTarget];
 
@@ -1650,9 +1704,13 @@ namespace RealtimeCSG
                                     {
                                         DragRotateTextureCoordinates(sceneView);
                                     }
+                                    else if(Tools.current == Tool.Scale)
+                                    {
+                                        DragScaleTextureCoordinates(sceneView);
+                                    }
                                     else
                                     {
-                                        Debug.LogWarning("Please change the Unity Tool to Move or Rotate");
+                                        Debug.LogWarning("Please change the Unity Tool to Move, Rotate or Scale");
                                     }
 
                                     break;
