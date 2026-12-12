@@ -2159,6 +2159,25 @@ namespace RealtimeCSG
         {
             EventType originalEventType = Event.current.type;
 
+            // Let SceneView have RMB/Alt camera navigation. Do NOT Use() these.
+            if(Event.current.isMouse && Event.current.button != 0)
+            {
+                // If our tool accidentally owns hotControl, give it back so RMB can start orbit/walk.
+                if(Event.current.type == EventType.MouseDown && GUIUtility.hotControl != 0)
+                {
+                    GUIUtility.hotControl              = 0;
+                    GUIUtility.keyboardControl         = 0;
+                    EditorGUIUtility.editingTextField  = false;
+                }
+
+                // Don't mutate _mouseIsDown/_mouseIsDragging for non-LMB.
+                // Also don't early-return on Repaint (we still want to draw), so:
+                if(Event.current.type == EventType.MouseDown || Event.current.type == EventType.MouseUp || Event.current.type == EventType.MouseDrag || Event.current.type == EventType.MouseMove)
+                {
+                    return;
+                }
+            }
+
             switch(originalEventType)
             {
                 case EventType.MouseMove:
