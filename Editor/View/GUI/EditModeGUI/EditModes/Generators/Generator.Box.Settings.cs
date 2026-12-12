@@ -14,6 +14,21 @@ namespace RealtimeCSG
         public int[] vertexIDs = Array.Empty<int>();
         public bool[] onGeometryVertices = Array.Empty<bool>();
 
+        public bool boxForceYPlane
+        {
+            get => CSGSettings.BoxForceYPlane;
+            set
+            {
+                if(CSGSettings.BoxForceYPlane == value)
+                {
+                    return;
+                }
+
+                CSGSettings.BoxForceYPlane = value;
+                CSGSettings.Save();
+            }
+        }
+
         public void AddPoint(Vector3 position)
         {
             ArrayUtility.Add(ref vertices, position);

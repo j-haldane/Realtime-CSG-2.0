@@ -28,6 +28,21 @@ namespace RealtimeCSG
             get => settings;
         }
 
+        public bool BoxForceYPlane
+        {
+            get => settings.boxForceYPlane;
+            set
+            {
+                if(settings.boxForceYPlane == value)
+                {
+                    return;
+                }
+
+                Undo.RecordObject(this, "Modified Force Y Plane");
+                settings.boxForceYPlane = value;
+            }
+        }
+
         public float Width
         {
             get
@@ -734,6 +749,13 @@ namespace RealtimeCSG
                             if(hoverBuildPlane.Normal.sqrMagnitude != 0)
                             {
                                 buildPlane = hoverBuildPlane;
+
+                                // YPlane: draw on a horizontal plane at the clicked height
+                                if(BoxForceYPlane)
+                                {
+                                    buildPlane.Normal = Vector3.up;
+                                    buildPlane.d      = _worldPosition.y;
+                                }
                             }
 
                             CalculateWorldSpaceTangents(camera);

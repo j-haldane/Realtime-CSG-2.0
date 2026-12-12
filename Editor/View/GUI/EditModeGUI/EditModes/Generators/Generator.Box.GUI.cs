@@ -14,6 +14,10 @@ namespace RealtimeCSG
             GUILayout.BeginVertical(CsgguiStyleUtility.contentEmpty);
 
             GUILayout.BeginHorizontal(CsgguiStyleUtility.contentEmpty);
+            generator.BoxForceYPlane = EditorGUILayout.ToggleLeft(boxForceYPlaneContent, generator.BoxForceYPlane, width65);
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal(CsgguiStyleUtility.contentEmpty);
 
             GUILayout.Label(heightContent, width65);
 

@@ -294,6 +294,8 @@ namespace RealtimeCSG
 
         public static int MaxSphereSplits = 9;
 
+        public static bool BoxForceYPlane = false;
+
         public static int CircleSides = 18;
         public static int MaxCircleSides = 144;
         public static float CircleOffset;
