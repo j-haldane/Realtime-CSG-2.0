@@ -2,8 +2,7 @@
     "name": "RealtimeCSG.Editor",
     "rootNamespace": "RealtimeCSG.Editor",
     "references": [
-        "GUID:2042c18a21aa11d4482921651a6dd5c5",
-        "GUID:4fd6538c1c56b409fb53fdf0183170ec"
+        "GUID:2042c18a21aa11d4482921651a6dd5c5"
     ],
     "includePlatforms": [
         "Editor"
